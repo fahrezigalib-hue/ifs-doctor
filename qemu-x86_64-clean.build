@@ -1,0 +1,31 @@
+# QEMU x86_64 boot image — QNX SDP 8.0 (clean)
+
+[virtual=x86_64,raw] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot procnto-smp-instr
+}
+
+[+script] .script = {
+    devc-pty &
+    waitfor /dev/console
+    reopen
+    [+session] PATH=/proc/boot:/bin esh
+    io-sock -d e1000
+    ifconfig wm0 10.0.2.15 netmask 255.255.255.0
+    sensor_daemon -v &
+}
+
+[type=link] /dev/console=/dev/pty0
+[type=link] /usr/lib/ldqnx-64.so.2=/proc/boot/libc.so
+
+libc.so
+libsocket.so
+devc-pty
+esh
+ls
+cat
+io-sock
+ifconfig
+
+[uid=0 gid=0 perms=0644] /etc/system/config/sensor.conf=./sensor.conf
+[perms=0755] /bin/sensor_daemon=./sensor_daemon
